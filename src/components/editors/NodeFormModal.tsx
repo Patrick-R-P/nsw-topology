@@ -32,6 +32,7 @@ export const NodeFormModal: React.FC<Props> = ({ node, hostNames, usedHostNames,
   const [name, setName] = useState(node?.name || '');
   const [hostName, setHostName] = useState(node?.hostName || '');
   const [ip, setIp] = useState(node?.ip || '');
+  const [link, setLink] = useState(node?.link || '');
   const [icon, setIcon] = useState(node?.icon || 'server');
   const [iconSearch, setIconSearch] = useState('');
   const [pingField, setPingField] = useState(node?.pingField || '');
@@ -152,6 +153,7 @@ export const NodeFormModal: React.FC<Props> = ({ node, hostNames, usedHostNames,
       name: name || hostName,
       hostName,
       ip,
+      link: link.trim(),
       icon,
       positionX: node?.positionX || 200,
       positionY: node?.positionY || 200,
@@ -186,6 +188,9 @@ export const NodeFormModal: React.FC<Props> = ({ node, hostNames, usedHostNames,
           </Field>
           <Field label="IP Address">
             <Input value={ip} onChange={(e) => setIp(e.currentTarget.value)} placeholder="192.168.0.1" />
+          </Field>
+          <Field label="Link (click opens)" description="Dashboard or URL, e.g. /d/pop-igre. Ctrl+click opens in a new tab.">
+            <Input value={link} onChange={(e) => setLink(e.currentTarget.value)} placeholder="/d/..." />
           </Field>
 
           <div style={SECTION_HEADER}>🖼️ Icon</div>

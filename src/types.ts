@@ -61,6 +61,8 @@ export interface NodeConfig {
   lossMetric: MetricConfig;
   responseTimeMetric: MetricConfig;
   customMetrics?: CustomMetric[];
+  // SE77E: clicking the node opens this URL (e.g. /d/pop-igre). Empty = no link.
+  link?: string;
 }
 
 // connection between two nodes — traffic data, style, metrics

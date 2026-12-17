@@ -1,3 +1,4 @@
+import { locationService } from '@grafana/runtime';
 import React, { useMemo, useCallback, useEffect, useState, useRef } from 'react';
 import { getValueFormat, formattedValueToString } from '@grafana/data';
 import {
@@ -382,6 +383,7 @@ export const CanvasRenderer: React.FC<Props> = ({
         return {
           id: node.id,
           type: 'topology' as const,
+          className: node.link?.trim() ? 'nsw-has-link' : undefined,
           position: { x: node.positionX || 100, y: node.positionY || 100 },
           style: {
             width: node.width || DEFAULT_NODE_WIDTH,
@@ -550,6 +552,22 @@ export const CanvasRenderer: React.FC<Props> = ({
     setCtxMenu({ type: 'edge', id: edge.id, x: e.clientX - (b?.left || 0), y: e.clientY - (b?.top || 0) });
   }, []);
 
+  // SE77E: open the node's link on click (a drag does not count as a click)
+  const handleNodeClick = useCallback(
+    (e: React.MouseEvent, node: TopologyNodeType) => {
+      const link = nodeConfigs.find((x) => x.id === node.id)?.link?.trim();
+      if (!link) {
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || /^https?:\/\//i.test(link)) {
+        window.open(link, '_blank', 'noopener');
+      } else {
+        locationService.push(link);
+      }
+    },
+    [nodeConfigs]
+  );
+
   const handlePaneClick = useCallback(() => {
     setCtxMenu(null);
   }, []);
@@ -646,6 +664,7 @@ export const CanvasRenderer: React.FC<Props> = ({
         .react-flow__node:hover .react-flow__resize-control,
         .react-flow__node.selected .react-flow__resize-control { opacity: 1; }
         .react-flow__controls { display: none !important; }
+        .react-flow__node.nsw-has-link { cursor: pointer; }
       `}</style>
       <ReactFlow
         nodes={rfNodes}
@@ -655,6 +674,7 @@ export const CanvasRenderer: React.FC<Props> = ({
         onNodesChange={handleNodesChange}
         onEdgesChange={handleEdgesChange}
         onConnect={handleConnect}
+        onNodeClick={handleNodeClick}
         onNodeContextMenu={handleNodeContextMenu}
         onEdgeContextMenu={handleEdgeContextMenu}
         onPaneClick={handlePaneClick}
