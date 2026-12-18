@@ -31,6 +31,7 @@ export type TopologyNodeData = {
   statusColor: string;
   status: string;
   uptimeValue: string;
+  details: Array<{ label: string; value: string }>;
   connections: ConnectionDisplay[];
   metrics: MetricDisplay[];
   bgColor: string;
@@ -167,6 +168,21 @@ export const TopologyNode = memo(({ data, selected }: NodeProps<TopologyNodeType
                 <span>{uptimeValue}</span>
               </div>
             )}
+            {(data.ip || (data.details && data.details.length > 0)) && <div style={tooltipDivider} />}
+            {data.ip && (
+              <div style={tooltipRow}>
+                <span style={{ width: 8 }} />
+                <span style={tooltipLabel}>IP:</span>
+                <span style={{ userSelect: 'text' }}>{data.ip}</span>
+              </div>
+            )}
+            {(data.details || []).map((d, i) => (
+              <div key={'d' + i} style={tooltipRow}>
+                <span style={{ width: 8 }} />
+                <span style={tooltipLabel}>{d.label}:</span>
+                <span style={{ maxWidth: 260, whiteSpace: 'normal', wordBreak: 'break-word' }}>{d.value}</span>
+              </div>
+            ))}
             {metrics.length > 0 && (
               <>
                 <div style={tooltipDivider} />

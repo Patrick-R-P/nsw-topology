@@ -63,6 +63,13 @@ export interface NodeConfig {
   customMetrics?: CustomMetric[];
   // SE77E: clicking the node opens this URL (e.g. /d/pop-igre). Empty = no link.
   link?: string;
+  // SE77E: extra lines shown in the hover box (IP is shown from `ip`)
+  details?: NodeDetail[];
+}
+
+export interface NodeDetail {
+  label: string;
+  value: string;
 }
 
 // connection between two nodes — traffic data, style, metrics
