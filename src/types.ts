@@ -65,6 +65,10 @@ export interface NodeConfig {
   link?: string;
   // SE77E: extra lines shown in the hover box (IP is shown from `ip`)
   details?: NodeDetail[];
+  // SE77E: this node starts closed; a click shows/hides the nodes whose groupParent is it
+  collapseChildren?: boolean;
+  // SE77E: id of the node that hides/shows this one
+  groupParent?: string;
 }
 
 export interface NodeDetail {

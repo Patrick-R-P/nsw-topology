@@ -381,7 +381,21 @@ export const CanvasRenderer: React.FC<Props> = ({
     [connections, nodeConfigs, getEdgeTrafficState]
   );
 
-  const initialNodes: TopologyNodeType[] = useMemo(
+  // SE77E: groups closed by default; a click on the parent opens/closes them
+  const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set());
+  const hiddenIds = useMemo(() => {
+    const byId = new Map(nodeConfigs.map((n) => [n.id, n]));
+    const out = new Set<string>();
+    for (const n of nodeConfigs) {
+      const p = n.groupParent ? byId.get(n.groupParent) : undefined;
+      if (p && p.collapseChildren && !openGroups.has(p.id)) {
+        out.add(n.id);
+      }
+    }
+    return out;
+  }, [nodeConfigs, openGroups]);
+
+  const baseNodes: TopologyNodeType[] = useMemo(
     () =>
       nodeConfigs.map((node) => {
         const status = getNodeStatus(node);
@@ -433,6 +447,31 @@ export const CanvasRenderer: React.FC<Props> = ({
     ]
   );
 
+  const initialNodes: TopologyNodeType[] = useMemo(() => {
+    const groups = new Map<string, { count: number; bad: number }>();
+    const byId = new Map(nodeConfigs.map((n) => [n.id, n]));
+    for (const rn of baseNodes) {
+      const parent = byId.get(rn.id)?.groupParent;
+      if (parent && byId.get(parent)?.collapseChildren) {
+        const g = groups.get(parent) || { count: 0, bad: 0 };
+        g.count += 1;
+        if (rn.data.status !== 'online' || rn.data.statusColor === resolvedColors.alert) {
+          g.bad += 1;
+        }
+        groups.set(parent, g);
+      }
+    }
+    return baseNodes.map((rn) => {
+      const g = groups.get(rn.id);
+      return {
+        ...rn,
+        hidden: hiddenIds.has(rn.id),
+        className: [rn.className, g ? 'nsw-has-link' : ''].filter(Boolean).join(' ') || undefined,
+        data: g ? { ...rn.data, group: { ...g, open: openGroups.has(rn.id) } } : rn.data,
+      };
+    });
+  }, [baseNodes, nodeConfigs, hiddenIds, openGroups, resolvedColors]);
+
   const initialEdges: WeathermapEdgeType[] = useMemo(
     () =>
       connections.map((conn) => {
@@ -475,6 +514,7 @@ export const CanvasRenderer: React.FC<Props> = ({
           sourceHandle: conn.sourceHandle || 'bottom',
           targetHandle: conn.targetHandle || 'top',
           type: 'weathermap' as const,
+          hidden: hiddenIds.has(conn.sourceId) || hiddenIds.has(conn.targetId),
           data: {
             label: conn.alias || conn.interfaceName || '',
             edgeColor,
@@ -497,7 +537,7 @@ export const CanvasRenderer: React.FC<Props> = ({
           },
         };
       }),
-    [connections, nodeConfigs, getEdgeTrafficState, resolvedColors, dataSeries, hostFieldMap, hosts]
+    [connections, nodeConfigs, getEdgeTrafficState, resolvedColors, dataSeries, hostFieldMap, hosts, hiddenIds]
   );
 
   const [rfNodes, setRfNodes, onNodesChange] = useNodesState(initialNodes);
@@ -566,7 +606,20 @@ export const CanvasRenderer: React.FC<Props> = ({
   // SE77E: open the node's link on click (a drag does not count as a click)
   const handleNodeClick = useCallback(
     (e: React.MouseEvent, node: TopologyNodeType) => {
-      const link = nodeConfigs.find((x) => x.id === node.id)?.link?.trim();
+      const cfg = nodeConfigs.find((x) => x.id === node.id);
+      if (cfg?.collapseChildren && nodeConfigs.some((x) => x.groupParent === cfg.id)) {
+        setOpenGroups((prev) => {
+          const next = new Set(prev);
+          if (next.has(cfg.id)) {
+            next.delete(cfg.id);
+          } else {
+            next.add(cfg.id);
+          }
+          return next;
+        });
+        return;
+      }
+      const link = cfg?.link?.trim();
       if (!link) {
         return;
       }

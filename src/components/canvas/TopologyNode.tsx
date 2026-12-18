@@ -32,6 +32,7 @@ export type TopologyNodeData = {
   status: string;
   uptimeValue: string;
   details: Array<{ label: string; value: string }>;
+  group?: { count: number; bad: number; open: boolean };
   connections: ConnectionDisplay[];
   metrics: MetricDisplay[];
   bgColor: string;
@@ -139,6 +140,25 @@ export const TopologyNode = memo(({ data, selected }: NodeProps<TopologyNodeType
         >
           {label}
         </div>
+        {data.group && (
+          <div
+            style={{
+              position: 'absolute',
+              right: 4,
+              bottom: 3,
+              fontSize: FONT.sm,
+              fontWeight: 700,
+              padding: '1px 6px',
+              borderRadius: 8,
+              color: '#fff',
+              background: data.group.bad > 0 ? COLORS.danger : 'rgba(0,0,0,0.45)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {data.group.open ? '▾' : '▸'} {data.group.count}
+            {data.group.bad > 0 ? ` · ${data.group.bad} ⚠` : ''}
+          </div>
+        )}
       </div>
 
       {hovered && (
@@ -174,6 +194,17 @@ export const TopologyNode = memo(({ data, selected }: NodeProps<TopologyNodeType
                 <span style={{ width: 8 }} />
                 <span style={tooltipLabel}>IP:</span>
                 <span style={{ userSelect: 'text' }}>{data.ip}</span>
+              </div>
+            )}
+            {data.group && (
+              <div style={tooltipRow}>
+                <span style={{ width: 8 }} />
+                <span style={tooltipLabel}>Ligados:</span>
+                <span>
+                  {data.group.count}
+                  {data.group.bad > 0 ? ` (${data.group.bad} com problema)` : ''} ·{' '}
+                  {data.group.open ? 'clique para esconder' : 'clique para mostrar'}
+                </span>
               </div>
             )}
             {(data.details || []).map((d, i) => (
