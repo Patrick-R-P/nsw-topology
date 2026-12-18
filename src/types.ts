@@ -112,6 +112,14 @@ export interface InteractionConfig {
   showMiniMap: boolean;
   showLegend: boolean;
   showWelcome: boolean;
+  // SE77E: custom legend (replaces Online/Offline/Alert) + help opened by a click
+  legendExtra?: LegendExtra;
+}
+
+export interface LegendExtra {
+  items?: Array<{ label: string; color: string }>;
+  helpTitle?: string;
+  help?: Array<{ title: string; lines: string[] }>;
 }
 
 // single metric from a zabbix interface (in/out traffic etc)

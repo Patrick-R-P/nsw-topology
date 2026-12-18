@@ -19,7 +19,15 @@ import {
   type NodeDimensionChange,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { NodeConfig, ConnectionConfig, AppearanceConfig, ColorsConfig, MetricConfig, ZabbixHost } from '../../types';
+import {
+  NodeConfig,
+  ConnectionConfig,
+  AppearanceConfig,
+  ColorsConfig,
+  MetricConfig,
+  ZabbixHost,
+  LegendExtra,
+} from '../../types';
 import { getUtilizationPercent, getUtilizationColor, getUtilizationThickness } from '../../engine/weathermap';
 import { formatTrafficValue, evaluateCustomMetric } from '../../data/parser';
 import { getTrafficHistory } from '../../data/trafficHistory';
@@ -64,6 +72,7 @@ interface Props {
   enablePan: boolean;
   showMiniMap: boolean;
   showLegend: boolean;
+  legendExtra?: LegendExtra;
   title: string;
   titleSize: number;
   addNodeTrigger: number;
@@ -93,6 +102,7 @@ export const CanvasRenderer: React.FC<Props> = ({
   enablePan,
   showMiniMap,
   showLegend,
+  legendExtra,
   title,
   titleSize,
   addNodeTrigger,
@@ -724,11 +734,14 @@ export const CanvasRenderer: React.FC<Props> = ({
                 color: '#aaa',
               }}
             >
-              {[
-                { label: 'Online', color: resolvedColors.online || COLORS.green },
-                { label: 'Offline', color: resolvedColors.offline || COLORS.danger },
-                { label: 'Alert', color: resolvedColors.alert || COLORS.warning },
-              ].map((entry) => (
+              {(legendExtra?.items?.length
+                ? legendExtra.items.map((i) => ({ label: i.label, color: resolveGrafanaColor(i.color) }))
+                : [
+                    { label: 'Online', color: resolvedColors.online || COLORS.green },
+                    { label: 'Offline', color: resolvedColors.offline || COLORS.danger },
+                    { label: 'Alert', color: resolvedColors.alert || COLORS.warning },
+                  ]
+              ).map((entry) => (
                 <div key={entry.label} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span
                     style={{
@@ -743,6 +756,9 @@ export const CanvasRenderer: React.FC<Props> = ({
                   <span style={{ color: entry.color, fontWeight: 600 }}>{entry.label}</span>
                 </div>
               ))}
+              {legendExtra?.help && legendExtra.help.length > 0 && (
+                <LegendHelp title={legendExtra.helpTitle || 'More'} sections={legendExtra.help} />
+              )}
             </div>
           </Panel>
         )}
@@ -852,3 +868,39 @@ export const CanvasRenderer: React.FC<Props> = ({
     </div>
   );
 };
+
+// SE77E: help text under the legend, opened/closed by a click
+function LegendHelp({ title, sections }: { title: string; sections: Array<{ title: string; lines: string[] }> }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="nodrag nopan nowheel" style={{ borderTop: `1px solid ${COLORS.border}`, paddingTop: 6 }}>
+      <div
+        role="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((o) => !o);
+        }}
+        style={{ cursor: 'pointer', color: '#e0e0f0', fontWeight: 600, userSelect: 'none' }}
+      >
+        {open ? '▾' : '▸'} {title}
+      </div>
+      {open && (
+        <div
+          onWheel={(e) => e.stopPropagation()}
+          style={{ maxWidth: 360, maxHeight: 420, overflowY: 'auto', marginTop: 6, lineHeight: 1.45 }}
+        >
+          {sections.map((s, i) => (
+            <div key={i} style={{ marginBottom: 8 }}>
+              <div style={{ color: '#e0e0f0', fontWeight: 700, marginBottom: 2 }}>{s.title}</div>
+              {s.lines.map((l, j) => (
+                <div key={j} style={{ color: '#bbb', fontSize: FONT.body - 1 }}>
+                  {l}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

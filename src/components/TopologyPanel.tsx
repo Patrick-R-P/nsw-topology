@@ -170,6 +170,7 @@ const InnerPanel: React.FC<Props> = ({ options, data, width, height, onOptionsCh
             enablePan={interaction.enablePan}
             showMiniMap={interaction.showMiniMap}
             showLegend={interaction.showLegend}
+            legendExtra={interaction.legendExtra}
             title={title}
             titleSize={titleSize}
             addNodeTrigger={addNodeTrigger}
