@@ -452,7 +452,7 @@ export const CanvasRenderer: React.FC<Props> = ({
         }
         const watch = getWatchDown(node);
         if (status === 'online' && watch && watch.down.length > 0) {
-          statusColor = resolvedColors.alert;
+          statusColor = node.watch?.color === 'offline' ? resolvedColors.offline : resolvedColors.alert;
         }
         const isMatch = searchQuery && node.name.toLowerCase().includes(searchQuery.toLowerCase());
         return {
@@ -473,7 +473,7 @@ export const CanvasRenderer: React.FC<Props> = ({
             status,
             uptimeValue: getUptimeValue(node),
             details: node.details || [],
-            watch,
+            watch: watch ? { ...watch, red: node.watch?.color === 'offline' } : undefined,
             connections: getNodeConnections(node.id),
             metrics: getNodeMetrics(node),
             bgColor: node.bgColor || DEFAULT_NODE_BG,

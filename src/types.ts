@@ -78,6 +78,8 @@ export interface NodeConfig {
 export interface NodeWatch {
   field: string;
   hosts: string[];
+  // color when something watched is down: 'alert' (orange, default) or 'offline' (red)
+  color?: 'alert' | 'offline';
 }
 
 export interface NodeDetail {

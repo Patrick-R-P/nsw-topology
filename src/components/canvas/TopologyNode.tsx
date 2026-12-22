@@ -33,7 +33,7 @@ export type TopologyNodeData = {
   uptimeValue: string;
   details: Array<{ label: string; value: string }>;
   group?: { count: number; bad: number; open: boolean };
-  watch?: { total: number; down: string[] };
+  watch?: { total: number; down: string[]; red?: boolean };
   connections: ConnectionDisplay[];
   metrics: MetricDisplay[];
   bgColor: string;
@@ -170,7 +170,7 @@ export const TopologyNode = memo(({ data, selected }: NodeProps<TopologyNodeType
               fontWeight: 700,
               padding: '1px 6px',
               borderRadius: 8,
-              color: '#111',
+              color: data.watch.red ? '#fff' : '#111',
               background: data.statusColor,
               whiteSpace: 'nowrap',
             }}
