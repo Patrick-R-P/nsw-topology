@@ -170,6 +170,53 @@ export const CanvasRenderer: React.FC<Props> = ({
     [hosts]
   );
 
+  // SE77E: hosts watched by a node (watch.hosts) whose watch.field is 0 = down
+  const getWatchDown = useCallback(
+    (node: NodeConfig): { total: number; down: string[] } | undefined => {
+      const w = node.watch;
+      if (!w || !w.field || !w.hosts || w.hosts.length === 0) {
+        return undefined;
+      }
+      let rx: RegExp | null = null;
+      const m = /^\/(.*)\/([a-z]*)$/.exec(w.field);
+      if (m) {
+        try {
+          rx = new RegExp(m[1], m[2]);
+        } catch {
+          rx = null;
+        }
+      }
+      let total = 0;
+      const down: string[] = [];
+      for (const h of w.hosts) {
+        const host = hosts[h];
+        if (!host) {
+          continue;
+        }
+        let val: unknown = undefined;
+        if (rx) {
+          const k = Object.keys(host.items).find((x) => rx!.test(x));
+          val = k === undefined ? undefined : host.items[k];
+        } else {
+          val = host.items[w.field];
+        }
+        if (val === undefined || val === null || val === '') {
+          continue;
+        }
+        const num = typeof val === 'number' ? val : Number(val);
+        if (isNaN(num)) {
+          continue;
+        }
+        total += 1;
+        if (num === 0) {
+          down.push(h);
+        }
+      }
+      return { total, down };
+    },
+    [hosts]
+  );
+
   const getNodeStatus = useCallback(
     (node: NodeConfig): string => {
       if (!node.pingField) {
@@ -403,6 +450,10 @@ export const CanvasRenderer: React.FC<Props> = ({
         if (status === 'online' && nodeHasZeroTraffic(node.id)) {
           statusColor = resolvedColors.alert;
         }
+        const watch = getWatchDown(node);
+        if (status === 'online' && watch && watch.down.length > 0) {
+          statusColor = resolvedColors.alert;
+        }
         const isMatch = searchQuery && node.name.toLowerCase().includes(searchQuery.toLowerCase());
         return {
           id: node.id,
@@ -422,6 +473,7 @@ export const CanvasRenderer: React.FC<Props> = ({
             status,
             uptimeValue: getUptimeValue(node),
             details: node.details || [],
+            watch,
             connections: getNodeConnections(node.id),
             metrics: getNodeMetrics(node),
             bgColor: node.bgColor || DEFAULT_NODE_BG,
@@ -442,6 +494,7 @@ export const CanvasRenderer: React.FC<Props> = ({
       getNodeConnections,
       getNodeMetrics,
       nodeHasZeroTraffic,
+      getWatchDown,
       resolvedColors,
       searchQuery,
     ]

@@ -33,6 +33,7 @@ export type TopologyNodeData = {
   uptimeValue: string;
   details: Array<{ label: string; value: string }>;
   group?: { count: number; bad: number; open: boolean };
+  watch?: { total: number; down: string[] };
   connections: ConnectionDisplay[];
   metrics: MetricDisplay[];
   bgColor: string;
@@ -159,6 +160,24 @@ export const TopologyNode = memo(({ data, selected }: NodeProps<TopologyNodeType
             {data.group.bad > 0 ? ` · ${data.group.bad} ⚠` : ''}
           </div>
         )}
+        {data.watch && data.watch.down.length > 0 && (
+          <div
+            style={{
+              position: 'absolute',
+              left: 4,
+              bottom: 3,
+              fontSize: FONT.sm,
+              fontWeight: 700,
+              padding: '1px 6px',
+              borderRadius: 8,
+              color: '#111',
+              background: data.statusColor,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            ⚠ {data.watch.down.length} {data.watch.down.length === 1 ? 'caído' : 'caídos'}
+          </div>
+        )}
       </div>
 
       {hovered && (
@@ -204,6 +223,16 @@ export const TopologyNode = memo(({ data, selected }: NodeProps<TopologyNodeType
                   {data.group.count}
                   {data.group.bad > 0 ? ` (${data.group.bad} com problema)` : ''} ·{' '}
                   {data.group.open ? 'clique para esconder' : 'clique para mostrar'}
+                </span>
+              </div>
+            )}
+            {data.watch && data.watch.down.length > 0 && (
+              <div style={tooltipRow}>
+                <span style={{ width: 8 }} />
+                <span style={tooltipLabel}>Caídos:</span>
+                <span style={{ maxWidth: 260, whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                  {data.watch.down.length} de {data.watch.total}: {data.watch.down.slice(0, 8).join(', ')}
+                  {data.watch.down.length > 8 ? ` e mais ${data.watch.down.length - 8}` : ''}
                 </span>
               </div>
             )}

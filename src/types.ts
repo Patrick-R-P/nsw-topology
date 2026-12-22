@@ -69,6 +69,15 @@ export interface NodeConfig {
   collapseChildren?: boolean;
   // SE77E: id of the node that hides/shows this one
   groupParent?: string;
+  // SE77E: other hosts watched by this node (e.g. everything inside a POP). If any of them
+  // has `field` = 0 (ping down), the node turns alert color and shows how many are down.
+  // `field` is an item name or a /regex/; hosts without that item (no data) are ignored.
+  watch?: NodeWatch;
+}
+
+export interface NodeWatch {
+  field: string;
+  hosts: string[];
 }
 
 export interface NodeDetail {
