@@ -34,6 +34,7 @@ export type TopologyNodeData = {
   details: Array<{ label: string; value: string }>;
   group?: { count: number; bad: number; open: boolean };
   watch?: { total: number; down: string[]; red?: boolean };
+  follow?: string[];
   connections: ConnectionDisplay[];
   metrics: MetricDisplay[];
   bgColor: string;
@@ -178,6 +179,27 @@ export const TopologyNode = memo(({ data, selected }: NodeProps<TopologyNodeType
             ⚠ {data.watch.down.length} {data.watch.down.length === 1 ? 'caído' : 'caídos'}
           </div>
         )}
+        {data.follow && data.follow.length > 0 && (
+          <div
+            style={{
+              position: 'absolute',
+              left: 4,
+              bottom: 3,
+              maxWidth: 'calc(100% - 8px)',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              fontSize: FONT.sm,
+              fontWeight: 700,
+              padding: '1px 6px',
+              borderRadius: 8,
+              color: '#111',
+              background: data.statusColor,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            ⚠ siga: {data.follow.length === 1 ? data.follow[0] : `${data.follow.length} POPs`}
+          </div>
+        )}
       </div>
 
       {hovered && (
@@ -233,6 +255,15 @@ export const TopologyNode = memo(({ data, selected }: NodeProps<TopologyNodeType
                 <span style={{ maxWidth: 260, whiteSpace: 'normal', wordBreak: 'break-word' }}>
                   {data.watch.down.length} de {data.watch.total}: {data.watch.down.slice(0, 8).join(', ')}
                   {data.watch.down.length > 8 ? ` e mais ${data.watch.down.length - 8}` : ''}
+                </span>
+              </div>
+            )}
+            {data.follow && data.follow.length > 0 && (
+              <div style={tooltipRow}>
+                <span style={{ width: 8 }} />
+                <span style={tooltipLabel}>Siga até:</span>
+                <span style={{ maxWidth: 260, whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                  {data.follow.join(', ')} (com problema, ligado por aqui)
                 </span>
               </div>
             )}

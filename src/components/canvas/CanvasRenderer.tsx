@@ -442,6 +442,48 @@ export const CanvasRenderer: React.FC<Props> = ({
     return out;
   }, [nodeConfigs, openGroups]);
 
+  // SE77E: nodes below (follow, any depth) that have a problem of their own
+  const problemBelow = useMemo(() => {
+    const byId = new Map(nodeConfigs.map((n) => [n.id, n]));
+    const own = new Map<string, boolean>();
+    const hasOwn = (n: NodeConfig): boolean => {
+      if (!own.has(n.id)) {
+        const st = getNodeStatus(n);
+        const w = getWatchDown(n);
+        own.set(n.id, st !== 'online' || !!(w && w.down.length > 0));
+      }
+      return own.get(n.id)!;
+    };
+    const out = new Map<string, string[]>();
+    for (const n of nodeConfigs) {
+      if (!n.follow || n.follow.length === 0) {
+        continue;
+      }
+      const found: string[] = [];
+      const seen = new Set<string>([n.id]);
+      const stack = [...n.follow];
+      while (stack.length > 0) {
+        const id = stack.shift()!;
+        if (seen.has(id)) {
+          continue;
+        }
+        seen.add(id);
+        const c = byId.get(id);
+        if (!c) {
+          continue;
+        }
+        if (hasOwn(c)) {
+          found.push(c.name);
+        }
+        stack.push(...(c.follow || []));
+      }
+      if (found.length > 0) {
+        out.set(n.id, found);
+      }
+    }
+    return out;
+  }, [nodeConfigs, getNodeStatus, getWatchDown]);
+
   const baseNodes: TopologyNodeType[] = useMemo(
     () =>
       nodeConfigs.map((node) => {
@@ -453,6 +495,11 @@ export const CanvasRenderer: React.FC<Props> = ({
         const watch = getWatchDown(node);
         if (status === 'online' && watch && watch.down.length > 0) {
           statusColor = node.watch?.color === 'offline' ? resolvedColors.offline : resolvedColors.alert;
+        }
+        const below = problemBelow.get(node.id);
+        const follow = status === 'online' && !(watch && watch.down.length > 0) && below ? below : undefined;
+        if (follow) {
+          statusColor = resolvedColors.alert;
         }
         const isMatch = searchQuery && node.name.toLowerCase().includes(searchQuery.toLowerCase());
         return {
@@ -474,6 +521,7 @@ export const CanvasRenderer: React.FC<Props> = ({
             uptimeValue: getUptimeValue(node),
             details: node.details || [],
             watch: watch ? { ...watch, red: node.watch?.color === 'offline' } : undefined,
+            follow,
             connections: getNodeConnections(node.id),
             metrics: getNodeMetrics(node),
             bgColor: node.bgColor || DEFAULT_NODE_BG,
@@ -495,6 +543,7 @@ export const CanvasRenderer: React.FC<Props> = ({
       getNodeMetrics,
       nodeHasZeroTraffic,
       getWatchDown,
+      problemBelow,
       resolvedColors,
       searchQuery,
     ]

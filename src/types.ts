@@ -73,6 +73,10 @@ export interface NodeConfig {
   // has `field` = 0 (ping down), the node turns alert color and shows how many are down.
   // `field` is an item name or a /regex/; hosts without that item (no data) are ignored.
   watch?: NodeWatch;
+  // SE77E: ids of the nodes that hang from this one (e.g. POPs fed through this POP). If any
+  // of them, or anything below them, is offline or has something watched down, this node
+  // (when online and fine itself) turns alert color and shows "siga: <name>".
+  follow?: string[];
 }
 
 export interface NodeWatch {
