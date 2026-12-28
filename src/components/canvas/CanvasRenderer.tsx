@@ -51,6 +51,9 @@ import { DeleteConfirmation } from '../editors/DeleteConfirmation';
 import { NodeFormModal } from '../editors/NodeFormModal';
 import { ConnFormModal } from '../editors/ConnFormModal';
 
+// SE77E: color of a box with noStatus (drawn only, no status source)
+const UNKNOWN_COLOR = '#4b5563';
+
 type TopologyNodeType = Node<TopologyNodeData>;
 type WeathermapEdgeType = Edge<WeathermapEdgeData>;
 
@@ -219,6 +222,9 @@ export const CanvasRenderer: React.FC<Props> = ({
 
   const getNodeStatus = useCallback(
     (node: NodeConfig): string => {
+      if (node.noStatus) {
+        return 'unknown';
+      }
       if (!node.pingField) {
         return 'online';
       }
@@ -235,6 +241,9 @@ export const CanvasRenderer: React.FC<Props> = ({
     (node: NodeConfig, baseStatus: string): string => {
       if (baseStatus === 'offline') {
         return resolvedColors.offline;
+      }
+      if (baseStatus === 'unknown') {
+        return UNKNOWN_COLOR;
       }
 
       const legacyMetrics: MetricConfig[] = [
@@ -450,7 +459,7 @@ export const CanvasRenderer: React.FC<Props> = ({
       if (!own.has(n.id)) {
         const st = getNodeStatus(n);
         const w = getWatchDown(n);
-        own.set(n.id, st !== 'online' || !!(w && w.down.length > 0));
+        own.set(n.id, st === 'offline' || !!(w && w.down.length > 0));
       }
       return own.get(n.id)!;
     };
@@ -557,7 +566,7 @@ export const CanvasRenderer: React.FC<Props> = ({
       if (parent && byId.get(parent)?.collapseChildren) {
         const g = groups.get(parent) || { count: 0, bad: 0 };
         g.count += 1;
-        if (rn.data.status !== 'online' || rn.data.statusColor === resolvedColors.alert) {
+        if (rn.data.status === 'offline' || rn.data.statusColor === resolvedColors.alert) {
           g.bad += 1;
         }
         groups.set(parent, g);

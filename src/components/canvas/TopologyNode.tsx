@@ -220,7 +220,7 @@ export const TopologyNode = memo(({ data, selected }: NodeProps<TopologyNodeType
             <div style={tooltipRow}>
               <div style={statusDot(data.statusColor)} />
               <span style={tooltipLabel}>Status:</span>
-              <span style={{ color: statusColor, fontWeight: 700 }}>{status === 'online' ? 'Online' : 'Offline'}</span>
+              <span style={{ color: statusColor, fontWeight: 700 }}>{status === 'online' ? 'Online' : status === 'unknown' ? 'Sem status' : 'Offline'}</span>
             </div>
             {uptimeValue && (
               <div style={tooltipRow}>

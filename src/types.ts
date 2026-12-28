@@ -49,6 +49,8 @@ export interface NodeConfig {
   width: number;
   height: number;
   pingField: string;
+  // SE77E: box without any status source (drawn only): gray, never counts as a problem
+  noStatus?: boolean;
   pingOnlineValue: number;
   uptimeField: string;
   bgColor: string;

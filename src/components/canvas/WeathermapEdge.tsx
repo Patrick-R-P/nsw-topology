@@ -363,7 +363,7 @@ export const WeathermapEdge = memo(
                 <span
                   style={{ color: data?.sourceStatus === 'online' ? COLORS.green : COLORS.danger, fontWeight: 600 }}
                 >
-                  {data?.sourceStatus === 'online' ? '● Online' : '● Offline'}
+                  {data?.sourceStatus === 'online' ? '● Online' : data?.sourceStatus === 'unknown' ? '● Sem status' : '● Offline'}
                 </span>
               </div>
               <div style={tooltipRow}>
@@ -371,7 +371,7 @@ export const WeathermapEdge = memo(
                 <span
                   style={{ color: data?.targetStatus === 'online' ? COLORS.green : COLORS.danger, fontWeight: 600 }}
                 >
-                  {data?.targetStatus === 'online' ? '● Online' : '● Offline'}
+                  {data?.targetStatus === 'online' ? '● Online' : data?.targetStatus === 'unknown' ? '● Sem status' : '● Offline'}
                 </span>
               </div>
               <div style={tooltipDivider} />
